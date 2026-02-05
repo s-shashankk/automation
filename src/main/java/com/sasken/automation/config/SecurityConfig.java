@@ -16,7 +16,12 @@ public class SecurityConfig {
 	        http
 	            .csrf(csrf -> csrf.disable())
 	            .authorizeHttpRequests(auth -> auth
-	            		.requestMatchers("/", "/index.html", "/css/**").permitAll()
+	            		.requestMatchers( "/", 
+	                            "/index.html",
+	                            "/style.css",    
+	                            "/css/**",
+	                            "/js/**",
+	                            "/images/**").permitAll()
 	            	    .requestMatchers("/health", "/error").permitAll()
 	            	    .requestMatchers("/dpm/**").permitAll()
 	            	    .anyRequest().authenticated()

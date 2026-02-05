@@ -30,7 +30,6 @@ build/
 !**/src/test/**/build/
 
 .env
-application-prod.properties
 
 ### VS Code ###
 .vscode/
