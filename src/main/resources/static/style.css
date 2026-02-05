@@ -1,0 +1,141 @@
+/* ===== PAGE ===== */
+body {
+  background: linear-gradient(135deg, #FDFBD4, #f4efd0);
+  font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+/* ===== WRAPPER ===== */
+.sherpa-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== CARD ===== */
+.sherpa-card {
+  width: 900px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 25px 50px rgba(56,36,13,0.2);
+  overflow: hidden;
+}
+
+/* ===== HEADER ===== */
+.sherpa-header {
+  background: linear-gradient(90deg, #38240D, #713600);
+  color: #FDFBD4;
+  padding: 28px;
+  text-align: center;
+}
+
+.sherpa-header h1 {
+  margin: 0;
+  font-weight: 700;
+}
+
+.sherpa-header p {
+  margin-top: 6px;
+  font-size: 0.9rem;
+}
+
+/* ===== BODY ===== */
+.sherpa-body {
+  display: flex;
+  min-height: 420px;
+}
+
+/* ===== LEFT NAV ===== */
+.sherpa-nav {
+  width: 220px;
+  background: #fdfbd4;
+  border-right: 1px solid #e2d7bd;
+  padding: 20px;
+}
+
+.nav-btn {
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 10px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  background: transparent;
+  color: #38240D;
+  cursor: pointer;
+}
+
+.nav-btn.active {
+  background: #C05800;
+  color: #fff;
+}
+
+/* ===== CONTENT ===== */
+.sherpa-content {
+  flex: 1;
+  padding: 32px;
+}
+
+/* ===== PANELS ===== */
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.section-title {
+  margin-bottom: 20px;
+  font-weight: 700;
+  color: #38240D;
+}
+
+/* ===== BUTTON ===== */
+.btn-sherpa {
+  background: #C05800;
+  color: #fff;
+  font-weight: 600;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+}
+
+.btn-sherpa:hover {
+  background: #713600;
+}
+
+/* ===== STATUS ===== */
+.status-box {
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+.status-box.info {
+  background: #fff7d6;
+}
+
+.status-box.success {
+  background: #f0f7e8;
+}
+
+.status-box.error {
+  background: #fde8e8;
+}
+
+/* ===== DEVICE OUTPUT ===== */
+#deviceOutput > div {
+  background: #faf7e8;
+  border: 1px solid #e2d7bd;
+}
+
+/* ===== FOOTER ===== */
+.sherpa-footer {
+  background: #FDFBD4;
+  text-align: center;
+  padding: 14px;
+  font-size: 0.85rem;
+  color: #713600;
+}

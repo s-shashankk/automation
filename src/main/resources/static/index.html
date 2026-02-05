@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sherpa</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="sherpa-wrapper">
+  <div class="sherpa-card">
+
+    <!-- HEADER -->
+    <div class="sherpa-header">
+      <h1>Sherpa</h1>
+      <p>Automating DPM workflows with precision</p>
+    </div>
+
+    <!-- BODY -->
+    <div class="sherpa-body">
+
+      <!-- LEFT NAV -->
+      <div class="sherpa-nav">
+        <button class="nav-btn active" data-tab="update">DPM Updation</button>
+        <button class="nav-btn" data-tab="device">DPM ↔ Device ID</button>
+      </div>
+
+      <!-- CONTENT -->
+      <div class="sherpa-content">
+
+        <!-- TAB 1 -->
+        <div class="tab-panel active" id="tab-update">
+          <h4 class="section-title">DPM Updation</h4>
+
+          <label class="form-label">Validation Spreadsheet URL</label>
+          <input class="form-control mb-3" id="validationUrl">
+
+          <label class="form-label">Workbook Spreadsheet URL</label>
+          <input class="form-control mb-4" id="workbookUrl">
+
+          <button id="btn" class="btn btn-sherpa w-100" onclick="submitForm()">
+            Update DPM
+          </button>
+
+          <div id="status" class="status-box mt-4"></div>
+        </div>
+
+        <!-- TAB 2 -->
+        <div class="tab-panel" id="tab-device">
+          <h4 class="section-title">Fetch Device IDs</h4>
+
+          <label class="form-label">Workbook Spreadsheet URL</label>
+          <input class="form-control mb-4" id="deviceWorkbookUrl">
+
+          <button class="btn btn-sherpa w-100 mb-4" onclick="fetchDevices()">
+            Fetch Device IDs
+          </button>
+
+          <div id="deviceOutput"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="sherpa-footer">
+      Built by Shashi ⚡
+    </div>
+
+  </div>
+</div>
+
+<!-- TAB SWITCH -->
+<script>
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+
+    document.querySelectorAll(".nav-btn")
+      .forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    document.querySelectorAll(".tab-panel")
+      .forEach(p => p.classList.remove("active"));
+
+    document.getElementById("tab-" + btn.dataset.tab)
+      .classList.add("active");
+  });
+});
+</script>
+
+<!-- DEVICE FETCH -->
+<script>
+function fetchDevices() {
+
+  const out = document.getElementById("deviceOutput");
+  out.innerHTML = "⏳ Loading...";
+
+  const data = new URLSearchParams();
+  data.append("workbookSheetUrl", deviceWorkbookUrl.value);
+
+  fetch("/dpm/device-ids", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: data.toString()
+  })
+  .then(res => res.json())
+  .then(map => {
+
+    let html = "";
+
+    Object.keys(map).forEach((dpm, i) => {
+
+      const deviceText = map[dpm].join(", ");
+      const btnId = "copy-btn-" + i;
+
+      html += `
+        <div class="mb-3 p-3 border rounded d-flex justify-content-between align-items-center">
+          <div>
+            <strong>${dpm}</strong> – [${deviceText}]
+          </div>
+          <button id="${btnId}"
+                  class="btn btn-sm btn-outline-secondary"
+                  onclick="copyDevices('${deviceText}', '${btnId}')">
+            📋 Copy
+          </button>
+        </div>
+      `;
+    });
+
+    out.innerHTML = html || "No data found";
+  })
+  .catch(() => out.innerHTML = "❌ Failed to fetch data");
+}
+
+function copyDevices(text, btnId) {
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById(btnId);
+    btn.innerText = "✓ Copied";
+    btn.classList.remove("btn-outline-secondary");
+    btn.classList.add("btn-success");
+    btn.disabled = true;
+  });
+}
+</script>
+
+<script>
+function submitForm() {
+
+  const status = document.getElementById("status");
+  const btn = document.getElementById("btn");
+
+  status.className = "status-box info";
+  status.innerText =
+    "⏳ Processing...\nDetecting workbook tab...";
+  btn.disabled = true;
+
+  const data = new URLSearchParams();
+  data.append("validationSheetUrl", validationUrl.value);
+  data.append("workbookSheetUrl", workbookUrl.value);
+
+  fetch("/update", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: data.toString()
+  })
+  .then(async res => {
+    const text = await res.text();
+    if (!res.ok) throw text;
+
+    status.className = "status-box success";
+    status.innerText = text;
+  })
+  .catch(err => {
+    status.className = "status-box error";
+    status.innerText = err;
+  })
+  .finally(() => {
+    btn.disabled = false;
+  });
+}
+</script>
+
+</body>
+</html>
