@@ -14,26 +14,34 @@ public class SecurityConfig {
 	    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
 		  http
-          .csrf(csrf -> csrf.disable())
-          .authorizeHttpRequests(auth -> auth
-              // ✅ THIS IS THE KEY LINE
-              .requestMatchers(PathRequest.toStaticResources().atCommonLocations())
-                  .permitAll()
+	        .csrf(csrf -> csrf.disable())
+	        .authorizeHttpRequests(auth -> auth
 
-              .requestMatchers(
-                  "/",
-                  "/index.html",
-                  "/health",
-                  "/error"
-              ).permitAll()
+	            // ✅ ALWAYS public
+	            .requestMatchers(
+	                "/",
+	                "/index.html",
+	                "/style.css",
+	                "/css/**",
+	                "/js/**",
+	                "/health",
+	                "/error",
+	                "/dpm/**",
+	                "/update"
+	            ).permitAll()
 
-              .requestMatchers("/dpm/**").permitAll()
-              .anyRequest().authenticated()
-          )
-          .oauth2Login(Customizer.withDefaults())
-          .logout(Customizer.withDefaults());
+	            // 🔐 OAuth only when explicitly needed
+	            .anyRequest().authenticated()
+	        )
 
-      return http.build();
+	        // ✅ OAuth enabled but NOT forced
+	        .oauth2Login(oauth -> oauth
+	            .loginPage("/")   // do NOT auto-redirect
+	        )
+
+	        .logout(logout -> logout.logoutSuccessUrl("/"));
+
+	    return http.build();
   }
 }
 
