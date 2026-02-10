@@ -12,39 +12,29 @@ import org.springframework.boot.autoconfigure.security.servlet.PathRequest;
 @Configuration
 public class SecurityConfig {
 	
-	 @Bean
-	    public WebSecurityCustomizer webSecurityCustomizer() {
-	        return (web) -> web.ignoring()
-	            .requestMatchers(PathRequest.toStaticResources().atCommonLocations())
+    
+
+	@Bean
+	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
+	    http
+	        .csrf(csrf -> csrf.disable())
+	        .authorizeHttpRequests(auth -> auth
 	            .requestMatchers(
-	                "/style.css",
-	                "/favicon.ico"
-	            );
-	    }
+	                "/health",
+	                "/error",
+	                "/favicon.ico",
+	                "/style.css"
+	            ).permitAll()
+	            .anyRequest().authenticated()
+	        )
+	        .oauth2Login(Customizer.withDefaults())
+	        .logout(Customizer.withDefaults());
 
-	    @Bean
-	    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+	    return http.build();
+            	
+            
 
-	        http
-	            .csrf(csrf -> csrf.disable())
-	            .authorizeHttpRequests(auth -> auth
-
-	                // Public endpoints
-	                .requestMatchers(
-	                    "/",
-	                    "/index.html",
-	                    "/health",
-	                    "/error",
-	                    "/dpm/**",
-	                    "/update"
-	                ).permitAll()
-
-	                .anyRequest().authenticated()
-	            )
-	            .oauth2Login(Customizer.withDefaults())
-	            .logout(Customizer.withDefaults());
-
-	        return http.build();
   }
 }
 
