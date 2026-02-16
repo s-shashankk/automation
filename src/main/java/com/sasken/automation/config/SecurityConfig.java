@@ -11,9 +11,6 @@ import org.springframework.boot.autoconfigure.security.servlet.PathRequest;
 
 @Configuration
 public class SecurityConfig {
-	
-    
-
 	@Bean
 	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
@@ -24,7 +21,8 @@ public class SecurityConfig {
 	                "/health",
 	                "/error",
 	                "/favicon.ico",
-	                "/style.css"
+	                "/style.css",
+	                "/jira/**"
 	            ).permitAll()
 	            .anyRequest().authenticated()
 	        )
@@ -32,9 +30,6 @@ public class SecurityConfig {
 	        .logout(Customizer.withDefaults());
 
 	    return http.build();
-            	
-            
 
   }
 }
-

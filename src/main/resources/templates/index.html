@@ -1,121 +1,181 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Sherpa</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
+<head>
+	<meta charset="UTF-8">
+	<title>Sherpa</title>
+
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link rel="stylesheet" href="/style.css">
 </head>
+
 <body>
 
-<div class="sherpa-wrapper">
-  <div class="sherpa-card">
+	<div class="sherpa-wrapper">
+		<div class="sherpa-card">
 
-    <!-- HEADER -->
-    <div class="sherpa-header">
-      <h1>Sherpa</h1>
-      <p>Automating DPM workflows with precision</p>
-    </div>
+			<!-- HEADER -->
+			<div class="sherpa-header">
+				<h1>Sherpa</h1>
+				<p>Automating DPM workflows with precision</p>
+			</div>
 
-    <!-- BODY -->
-    <div class="sherpa-body">
+			<!-- BODY -->
+			<div class="sherpa-body">
 
-      <!-- LEFT NAV -->
-      <div class="sherpa-nav">
-        <button class="nav-btn active" data-tab="update">DPM Updation</button>
-        <button class="nav-btn" data-tab="device">DPM ↔ Device ID</button>
-      </div>
+				<!-- LEFT NAV -->
+				<div class="sherpa-nav">
+					<button class="nav-btn active" data-tab="update">Update Device IDs</button>
+					<button class="nav-btn" data-tab="device">DPM ↔ Device ID</button>
+					<button class="nav-btn" data-tab="jira">Update DPM CR</button>
+					<button class="nav-btn" data-tab="tam">
+						TAM Assign
+					</button>
+				</div>
 
-      <!-- CONTENT -->
-      <div class="sherpa-content">
+				<!-- CONTENT -->
+				<div class="sherpa-content">
 
-        <!-- TAB 1 -->
-        <div class="tab-panel active" id="tab-update">
-          <h4 class="section-title">DPM Updation</h4>
+					<!-- TAB 1 -->
+					<div class="tab-panel active" id="tab-update">
+						<h4 class="section-title">DPM Updation</h4>
 
-          <label class="form-label">Validation Spreadsheet URL</label>
-          <input class="form-control mb-3" id="validationUrl">
+						<label class="form-label">Validation Spreadsheet URL</label>
+						<input class="form-control mb-3" id="validationUrl">
 
-          <label class="form-label">Workbook Spreadsheet URL</label>
-          <input class="form-control mb-4" id="workbookUrl">
+						<label class="form-label">Workbook Spreadsheet URL</label>
+						<input class="form-control mb-4" id="workbookUrl">
 
-          <button id="btn" class="btn btn-sherpa w-100" onclick="submitForm()">
-            Update DPM
-          </button>
+						<button id="btn" class="btn btn-sherpa w-100" onclick="submitForm()">
+							Update DPM
+						</button>
 
-          <div id="status" class="status-box mt-4"></div>
-        </div>
+						<div id="status" class="status-box mt-4"></div>
+					</div>
 
-        <!-- TAB 2 -->
-        <div class="tab-panel" id="tab-device">
-          <h4 class="section-title">Fetch Device IDs</h4>
+					<!-- TAB 2 -->
+					<div class="tab-panel" id="tab-device">
+						<h4 class="section-title">Fetch Device IDs</h4>
 
-          <label class="form-label">Workbook Spreadsheet URL</label>
-          <input class="form-control mb-4" id="deviceWorkbookUrl">
+						<label class="form-label">Workbook Spreadsheet URL</label>
+						<input class="form-control mb-4" id="deviceWorkbookUrl">
 
-          <button class="btn btn-sherpa w-100 mb-4" onclick="fetchDevices()">
-            Fetch Device IDs
-          </button>
+						<button class="btn btn-sherpa w-100 mb-4" onclick="fetchDevices()">
+							Fetch Device IDs
+						</button>
 
-          <div id="deviceOutput"></div>
-        </div>
+						<div id="deviceOutput"></div>
+					</div>
 
-      </div>
-    </div>
+					<!-- TAB 3 -->
+					<div class="tab-panel" id="tab-jira">
 
-    <!-- FOOTER -->
-    <div class="sherpa-footer">
-      Built by Shashi ⚡
-    </div>
+						<h4 class="section-title">Jira Automation</h4>
 
-  </div>
-</div>
+						<label class="form-label">Workbook URL</label>
+						<input class="form-control mb-2" id="jiraWorkbookUrl">
 
-<!-- TAB SWITCH -->
-<script>
-document.querySelectorAll(".nav-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
+						<label class="form-label">Validation URL (for sanity)</label>
+						<input class="form-control mb-3" id="jiraValidationUrl">
 
-    document.querySelectorAll(".nav-btn")
-      .forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
+						<button class="btn btn-sherpa w-100 mb-2" onclick="updateDeviceOnly()">
+							Update Device ID Only
+						</button>
 
-    document.querySelectorAll(".tab-panel")
-      .forEach(p => p.classList.remove("active"));
+						<button class="btn btn-warning w-100" onclick="updateDeviceAndSanity()">
+							Update Device ID + Sanity
+						</button>
 
-    document.getElementById("tab-" + btn.dataset.tab)
-      .classList.add("active");
-  });
-});
-</script>
+						<div id="jiraStatus" class="status-box mt-3" style="height:220px;overflow:auto;"></div>
 
-<!-- DEVICE FETCH -->
-<script>
-function fetchDevices() {
+					</div>
 
-  const out = document.getElementById("deviceOutput");
-  out.innerHTML = "⏳ Loading...";
+					<!-- TAB 4 -->
+					<div class="tab-panel" id="tab-tam">
 
-  const data = new URLSearchParams();
-  data.append("workbookSheetUrl", deviceWorkbookUrl.value);
+						<h4 class="section-title">TAM Assign Automation</h4>
 
-  fetch("/dpm/device-ids", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: data.toString()
-  })
-  .then(res => res.json())
-  .then(map => {
+						<label class="form-label">
+							Validation Spreadsheet URL (DPM | TAM | PreSoak)
+						</label>
 
-    let html = "";
+						<input class="form-control mb-3" id="tamValidationUrl">
 
-    Object.keys(map).forEach((dpm, i) => {
+						<button class="btn btn-sherpa w-100 mb-2" onclick="runTamAssign()">
+							Run TAM Assign
+						</button>
+						<div class="alert alert-info mt-2" style="font-size:14px;">
+							<strong>Note:</strong>
+							<ul class="mb-0">
+								<li>Validation sheet must contain a column named <b>TAM</b> with TAM CoreIDs for that
+									DPM.</li>
+								<li><b>Presoak</b> column format must be exactly like:</li>
+								<li>Presoak carrier (S)</li>
+								<li>Presoak carrier (NS) DPM-123456</li>
+								<li>All Presoak column should follow this format.</li>
+							</ul>
+						</div>
 
-      const deviceText = map[dpm].join(", ");
-      const btnId = "copy-btn-" + i;
+						<div id="tamStatus" class="status-box" style="height:220px;overflow:auto;"></div>
 
-      html += `
+					</div>
+
+
+				</div>
+			</div>
+
+			<!-- FOOTER -->
+			<div class="sherpa-footer">
+				Built by Shashi ⚡
+			</div>
+
+		</div>
+	</div>
+
+	<!-- TAB SWITCH -->
+	<script>
+		document.querySelectorAll(".nav-btn").forEach(btn => {
+			btn.addEventListener("click", () => {
+
+				document.querySelectorAll(".nav-btn")
+					.forEach(b => b.classList.remove("active"));
+				btn.classList.add("active");
+
+				document.querySelectorAll(".tab-panel")
+					.forEach(p => p.classList.remove("active"));
+
+				document.getElementById("tab-" + btn.dataset.tab)
+					.classList.add("active");
+			});
+		});
+	</script>
+
+	<!-- DEVICE FETCH -->
+	<script>
+		function fetchDevices() {
+
+			const out = document.getElementById("deviceOutput");
+			out.innerHTML = "⏳ Loading...";
+
+			const data = new URLSearchParams();
+			data.append("workbookSheetUrl", deviceWorkbookUrl.value);
+
+			fetch("/dpm/device-ids", {
+				method: "POST",
+				headers: {"Content-Type": "application/x-www-form-urlencoded"},
+				body: data.toString()
+			})
+				.then(res => res.json())
+				.then(map => {
+
+					let html = "";
+
+					Object.keys(map).forEach((dpm, i) => {
+
+						const deviceText = map[dpm].join(", ");
+						const btnId = "copy-btn-" + i;
+
+						html += `
         <div class="mb-3 p-3 border rounded d-flex justify-content-between align-items-center">
           <div>
             <strong>${dpm}</strong> – [${deviceText}]
@@ -127,60 +187,190 @@ function fetchDevices() {
           </button>
         </div>
       `;
-    });
+					});
 
-    out.innerHTML = html || "No data found";
-  })
-  .catch(() => out.innerHTML = "❌ Failed to fetch data");
-}
+					out.innerHTML = html || "No data found";
+				})
+				.catch(() => out.innerHTML = "❌ Failed to fetch data");
+		}
 
-function copyDevices(text, btnId) {
-  navigator.clipboard.writeText(text).then(() => {
-    const btn = document.getElementById(btnId);
-    btn.innerText = "✓ Copied";
-    btn.classList.remove("btn-outline-secondary");
-    btn.classList.add("btn-success");
-    btn.disabled = true;
-  });
-}
-</script>
+		function copyDevices(text, btnId) {
+			navigator.clipboard.writeText(text).then(() => {
+				const btn = document.getElementById(btnId);
+				btn.innerText = "✓ Copied";
+				btn.classList.remove("btn-outline-secondary");
+				btn.classList.add("btn-success");
+				btn.disabled = true;
+			});
+		}
+	</script>
 
-<script>
-function submitForm() {
+	<script>
+		function submitForm() {
 
-  const status = document.getElementById("status");
-  const btn = document.getElementById("btn");
+			const status = document.getElementById("status");
+			const btn = document.getElementById("btn");
 
-  status.className = "status-box info";
-  status.innerText =
-    "⏳ Processing...\nDetecting workbook tab...";
-  btn.disabled = true;
+			status.className = "status-box info";
+			status.innerText =
+				"⏳ Processing...\nDetecting workbook tab...";
+			btn.disabled = true;
 
-  const data = new URLSearchParams();
-  data.append("validationSheetUrl", validationUrl.value);
-  data.append("workbookSheetUrl", workbookUrl.value);
+			const data = new URLSearchParams();
+			data.append("validationSheetUrl", validationUrl.value);
+			data.append("workbookSheetUrl", workbookUrl.value);
 
-  fetch("/update", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: data.toString()
-  })
-  .then(async res => {
-    const text = await res.text();
-    if (!res.ok) throw text;
+			fetch("/update", {
+				method: "POST",
+				headers: {"Content-Type": "application/x-www-form-urlencoded"},
+				body: data.toString()
+			})
+				.then(async res => {
+					const text = await res.text();
+					if (!res.ok) throw text;
 
-    status.className = "status-box success";
-    status.innerText = text;
-  })
-  .catch(err => {
-    status.className = "status-box error";
-    status.innerText = err;
-  })
-  .finally(() => {
-    btn.disabled = false;
-  });
-}
-</script>
+					status.className = "status-box success";
+					status.innerText = text;
+				})
+				.catch(err => {
+					status.className = "status-box error";
+					status.innerText = err;
+				})
+				.finally(() => {
+					btn.disabled = false;
+				});
+		}
+
+
+		//TAB 3
+		function jiraLogin() {
+
+			fetch("/jira/login", {
+				method: "POST",
+				headers: {"Content-Type": "application/json"},
+				body: JSON.stringify({
+					coreId: coreId.value,
+					password: password.value
+				})
+			})
+				.then(r => r.text())
+				.then(msg => alert(msg))
+				.catch(() => alert("Login Failed"));
+		}
+
+		async function updateDeviceOnly() {
+
+			const ok = await ensureJiraLogin();
+			if (!ok) return;
+
+			const status = document.getElementById("jiraStatus");
+			status.innerHTML = "⏳ Starting Device Update...\n";
+
+			const url = "/jira/automation/update-device"
+				+ "?workbookUrl="
+				+ encodeURIComponent(jiraWorkbookUrl.value);
+
+			const evt = new EventSource(url);
+
+			evt.onmessage = e => {
+				status.innerHTML += e.data + "<br>";
+				status.scrollTop = status.scrollHeight;
+			};
+
+			evt.onerror = () => {
+				evt.close();
+				status.innerHTML += "<br>⚠ Finished";
+			};
+		}
+
+		async function updateDeviceAndSanity() {
+
+			const ok = await ensureJiraLogin();
+			if (!ok) return;
+
+			const status = document.getElementById("jiraStatus");
+			status.innerHTML = "⏳ Starting Device + Sanity...\n";
+
+			const url = "/jira/automation/update-device-sanity"
+				+ "?workbookUrl="
+				+ encodeURIComponent(jiraWorkbookUrl.value)
+				+ "&validationUrl="
+				+ encodeURIComponent(jiraValidationUrl.value);
+
+			const evt = new EventSource(url);
+
+			evt.onmessage = e => {
+				status.innerHTML += e.data + "<br>";
+				status.scrollTop = status.scrollHeight;
+			};
+
+			evt.onerror = () => {
+				evt.close();
+				status.innerHTML += "<br>⚠ Finished";
+			};
+		}
+
+		async function ensureJiraLogin() {
+
+			const check = await fetch("/jira/check");
+			const logged = await check.json();
+
+			if (logged) return true;
+
+			const coreId = prompt("Enter Jira CoreID:");
+			if (!coreId) return false;
+
+			const password = prompt("Enter Jira Password:");
+			if (!password) return false;
+
+			await fetch("/jira/login", {
+				method: "POST",
+				headers: {"Content-Type": "application/json"},
+				body: JSON.stringify({
+					coreId: coreId,
+					password: password
+				})
+			});
+
+			return true;
+		}
+
+		//TAB 4 Script 
+		async function runTamAssign() {
+
+			const ok = await ensureJiraLogin();
+			if (!ok) return;
+
+			const status =
+				document.getElementById("tamStatus");
+
+			status.innerHTML =
+				"⏳ Starting TAM Assign...\n";
+
+			const url = "/tam/assign"
+				+ "?workbookUrl="
+				+ encodeURIComponent(
+					tamValidationUrl.value
+				);
+
+			const evt = new EventSource(url);
+
+			evt.onmessage = e => {
+				status.innerHTML += e.data + "<br>";
+				status.scrollTop =
+					status.scrollHeight;
+			};
+
+			evt.onerror = () => {
+				evt.close();
+				status.innerHTML +=
+					"<br>⚠ Finished";
+			};
+		}
+
+
+	</script>
 
 </body>
+
 </html>
